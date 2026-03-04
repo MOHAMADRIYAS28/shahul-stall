@@ -7,7 +7,7 @@ const FloatingWhatsApp = () => {
     <WhatsAppLink
       phone={WHATSAPP_ORDER_E164}
       message="Hi, I want to order fresh meat"
-      className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-[hsl(142,70%,40%)] text-primary-foreground flex items-center justify-center shadow-elevated hover:scale-110 transition-transform duration-300"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-50 h-14 w-14 rounded-full bg-[hsl(142,70%,40%)] text-primary-foreground flex items-center justify-center shadow-elevated transition-transform duration-300 hover:scale-110 touch-manipulation"
       rel="noopener noreferrer"
       aria-label="Order via WhatsApp"
     >

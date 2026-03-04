@@ -3,6 +3,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { formatRetryMessage, isRateLimitError } from "@/lib/authRateLimit";
 
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -23,7 +24,9 @@ const LoginPage = () => {
     const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
     setLoading(false);
     if (error) {
-      if (error.message.toLowerCase().includes("invalid login credentials")) {
+      if (isRateLimitError(error)) {
+        toast.error(formatRetryMessage("login"));
+      } else if (error.message.toLowerCase().includes("invalid login credentials")) {
         toast.error("Invalid email/password, or your account is not confirmed yet.");
       } else {
         toast.error(error.message);
@@ -44,7 +47,7 @@ const LoginPage = () => {
           </Link>
         </div>
 
-        <div className="bg-card rounded-2xl shadow-card p-8">
+        <div className="bg-card rounded-2xl shadow-card p-6 sm:p-8">
           <h2 className="font-display text-2xl font-bold text-foreground text-center mb-2">Welcome Back</h2>
           <p className="text-muted-foreground text-sm text-center mb-8">Sign in to your account</p>
 

@@ -1,18 +1,16 @@
 import { Phone, MessageCircle, Clock, MapPin } from "lucide-react";
 import CallNowLink, {
   SHOP_PHONE_PRIMARY_DISPLAY,
-  SHOP_PHONE_SECONDARY_DISPLAY,
   SHOP_PHONE_PRIMARY_E164,
-  SHOP_PHONE_SECONDARY_E164,
   WHATSAPP_ORDER_E164,
 } from "@/components/CallNowLink";
 import WhatsAppLink from "@/components/WhatsAppLink";
 
 const ContactSection = () => {
   return (
-    <section id="contact" className="py-24 bg-secondary">
+    <section id="contact" className="py-16 sm:py-24 bg-secondary">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
+        <div className="text-center mb-12 sm:mb-16">
           <span className="text-primary font-semibold text-sm tracking-widest uppercase">Contact Us</span>
           <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mt-2">
             Visit Us or Place Your Order
@@ -32,13 +30,6 @@ const ContactSection = () => {
                 >
                   {SHOP_PHONE_PRIMARY_DISPLAY}
                 </CallNowLink>
-                <CallNowLink
-                  phoneE164={SHOP_PHONE_SECONDARY_E164}
-                  phoneDisplay={SHOP_PHONE_SECONDARY_DISPLAY}
-                  className="block text-muted-foreground hover:text-primary transition-colors"
-                >
-                  {SHOP_PHONE_SECONDARY_DISPLAY}
-                </CallNowLink>
               </div>
             </div>
 
@@ -51,12 +42,6 @@ const ContactSection = () => {
                   className="text-muted-foreground hover:text-primary transition-colors"
                 >
                   Chat on WhatsApp: {SHOP_PHONE_PRIMARY_DISPLAY}
-                </WhatsAppLink>
-                <WhatsAppLink
-                  phone={SHOP_PHONE_SECONDARY_E164}
-                  className="block text-muted-foreground hover:text-primary transition-colors"
-                >
-                  Chat on WhatsApp: {SHOP_PHONE_SECONDARY_DISPLAY}
                 </WhatsAppLink>
               </div>
             </div>
@@ -83,12 +68,12 @@ const ContactSection = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl overflow-hidden shadow-card h-full min-h-[400px]">
+          <div className="rounded-2xl overflow-hidden shadow-card h-full min-h-[280px] sm:min-h-[400px]">
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3951.8!2d77.25!3d8.18!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zOCwgQ29sYWNoZWwgTWFya2V0!5e0!3m2!1sen!2sin!4v1699000000000!5m2!1sen!2sin"
+              src="https://www.google.com/maps?q=Colachel+Market+Tamil+Nadu&output=embed"
               width="100%"
               height="100%"
-              style={{ border: 0, minHeight: "400px" }}
+              style={{ border: 0, minHeight: "100%" }}
               allowFullScreen
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"

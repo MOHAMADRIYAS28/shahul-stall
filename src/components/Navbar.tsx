@@ -68,7 +68,13 @@ const Navbar = () => {
 
         <div className="md:hidden flex items-center gap-3">
           {user && <UserProfileMenu />}
-          <button className="text-foreground" onClick={() => setOpen(!open)}>
+          <button
+            type="button"
+            className="rounded-md p-1 text-foreground"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+          >
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
@@ -76,7 +82,7 @@ const Navbar = () => {
 
       {open && (
         <div className="md:hidden bg-background/98 backdrop-blur-md border-t border-border animate-fade-in">
-          <div className="container mx-auto px-4 py-6 flex flex-col gap-4">
+          <div className="container mx-auto max-h-[calc(100svh-4.5rem)] overflow-y-auto px-4 py-6 flex flex-col gap-4">
             {navLinks.map((l) => (
               <a
                 key={l.href}
@@ -96,7 +102,7 @@ const Navbar = () => {
                 Login
               </Link>
             )}
-            <CallNowLink className="flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
+            <CallNowLink onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
               <Phone className="h-4 w-4" /> Call Now
             </CallNowLink>
           </div>

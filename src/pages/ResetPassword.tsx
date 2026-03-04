@@ -48,7 +48,7 @@ const ResetPasswordPage = () => {
           </Link>
         </div>
 
-        <div className="bg-card rounded-2xl shadow-card p-8">
+        <div className="bg-card rounded-2xl shadow-card p-6 sm:p-8">
           <h2 className="font-display text-2xl font-bold text-foreground text-center mb-2">Reset Password</h2>
           <p className="text-muted-foreground text-sm text-center mb-8">Enter your new password below.</p>
 

@@ -2,9 +2,9 @@ import farmImg from "@/assets/farm.jpg";
 
 const AboutSection = () => {
   return (
-    <section id="about" className="py-24 bg-secondary">
+    <section id="about" className="py-16 sm:py-24 bg-secondary">
       <div className="container mx-auto px-4">
-        <div className="grid md:grid-cols-2 gap-16 items-center">
+        <div className="grid md:grid-cols-2 gap-10 sm:gap-16 items-center">
           <div className="relative">
             <img
               src={farmImg}
@@ -28,7 +28,7 @@ const AboutSection = () => {
             <p className="text-muted-foreground leading-relaxed mb-6">
               Every animal is raised with care, fed natural diets, and processed under strict hygienic conditions. We believe in no middlemen — from our farm to your table, ensuring the freshest quality at fair prices. Hotels, restaurants, and families across Tamil Nadu trust us for their daily meat needs.
             </p>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
                 { num: "10K+", label: "Happy Customers" },
                 { num: "50+", label: "Hotel Partners" },

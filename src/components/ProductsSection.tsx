@@ -350,9 +350,9 @@ const ProductsSection = () => {
   };
 
   return (
-    <section id="products" className="py-24">
+    <section id="products" className="py-16 sm:py-24">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
+        <div className="text-center mb-12 sm:mb-16">
           <span className="text-primary font-semibold text-sm tracking-widest uppercase">Our Products</span>
           <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mt-2">
             Farm-Fresh Cuts, Daily
@@ -362,7 +362,7 @@ const ProductsSection = () => {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
           {products.map((p) => (
             <div
               key={p.id}
@@ -375,10 +375,10 @@ const ProductsSection = () => {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
-              <div className="p-8">
+              <div className="p-5 sm:p-8">
                 <h3 className="font-display text-xl font-bold text-foreground mb-2">{p.name}</h3>
                 <p className="text-muted-foreground text-sm mb-4">{p.desc}</p>
-                <div className="flex items-end justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <span className="font-display text-3xl font-bold text-primary">{formatINR(p.pricePerKg)}</span>
                     <span className="text-muted-foreground text-sm ml-1">{p.unit}</span>
@@ -386,7 +386,7 @@ const ProductsSection = () => {
                   <button
                     type="button"
                     onClick={() => openOrderDialog(p)}
-                    className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-glow transition-colors"
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-glow sm:w-auto"
                   >
                     <CreditCard className="h-4 w-4" /> Order
                   </button>
@@ -403,7 +403,7 @@ const ProductsSection = () => {
       </div>
 
       <Dialog open={Boolean(selectedProduct)} onOpenChange={closeOrderDialog}>
-        <DialogContent className="sm:max-w-md max-h-[85vh] overflow-y-auto">
+        <DialogContent className="w-[calc(100%-1rem)] sm:max-w-md max-h-[85dvh] overflow-y-auto p-4 sm:p-6">
           <DialogHeader>
             <DialogTitle>{selectedProduct?.name}</DialogTitle>
             <DialogDescription>Select quantity and payment method to place your order.</DialogDescription>
@@ -431,7 +431,7 @@ const ProductsSection = () => {
 
             <div className="space-y-2">
               <p className="text-sm font-medium text-foreground">Payment Method</p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setPaymentMethod("online")}
@@ -480,7 +480,7 @@ const ProductsSection = () => {
                   value={codAddress.line2}
                   onChange={(e) => setCodAddress((prev) => ({ ...prev, line2: e.target.value }))}
                 />
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <Input
                     placeholder="City"
                     value={codAddress.city}
@@ -492,7 +492,7 @@ const ProductsSection = () => {
                     onChange={(e) => setCodAddress((prev) => ({ ...prev, state: e.target.value }))}
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <Input
                     placeholder="Postal Code"
                     value={codAddress.postalCode}

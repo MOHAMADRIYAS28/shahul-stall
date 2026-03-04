@@ -1,1 +1,5 @@
 project_id = "qbgsudmmrotxyyisdrst"
+
+[auth.rate_limit]
+# Local/self-hosted only: set very high to effectively remove email send throttling.
+email_sent = 1000000

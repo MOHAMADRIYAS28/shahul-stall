@@ -3,6 +3,9 @@ import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { extractRetryAfterMs, formatRetryMessage, isRateLimitError } from "@/lib/authRateLimit";
+
+const SIGNUP_COOLDOWN_KEY = "auth_signup_cooldown_until";
 
 const SignupPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -20,6 +23,14 @@ const SignupPage = () => {
       return;
     }
 
+    const cooldownUntil = Number(localStorage.getItem(SIGNUP_COOLDOWN_KEY) ?? "0");
+    const cooldownRemainingMs = cooldownUntil - Date.now();
+    if (cooldownRemainingMs > 0) {
+      const seconds = Math.ceil(cooldownRemainingMs / 1000);
+      toast.error(`Please wait ${seconds}s before creating another account.`);
+      return;
+    }
+
     setLoading(true);
     const { error } = await supabase.auth.signUp({
       email: normalizedEmail,
@@ -31,7 +42,11 @@ const SignupPage = () => {
     });
     setLoading(false);
     if (error) {
-      if (error.message.toLowerCase().includes("error sending confirmation email")) {
+      if (isRateLimitError(error)) {
+        const retryMs = extractRetryAfterMs(error);
+        localStorage.setItem(SIGNUP_COOLDOWN_KEY, String(Date.now() + retryMs));
+        toast.error(formatRetryMessage("signup"));
+      } else if (error.message.toLowerCase().includes("error sending confirmation email")) {
         toast.error("Signup failed: email confirmation is enabled but email sending is not configured.");
       } else {
         toast.error(error.message);
@@ -52,7 +67,7 @@ const SignupPage = () => {
           </Link>
         </div>
 
-        <div className="bg-card rounded-2xl shadow-card p-8">
+        <div className="bg-card rounded-2xl shadow-card p-6 sm:p-8">
           <h2 className="font-display text-2xl font-bold text-foreground text-center mb-2">Create Account</h2>
           <p className="text-muted-foreground text-sm text-center mb-8">Join our community</p>
 

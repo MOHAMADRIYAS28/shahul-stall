@@ -16,16 +16,16 @@ const images = [
 
 const GallerySection = () => {
   return (
-    <section id="gallery" className="py-24">
+    <section id="gallery" className="py-16 sm:py-24">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
+        <div className="text-center mb-12 sm:mb-16">
           <span className="text-primary font-semibold text-sm tracking-widest uppercase">Gallery</span>
           <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mt-2">
             From Our Farm to Your Table
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
           {images.map((img, i) => (
             <div
               key={i}

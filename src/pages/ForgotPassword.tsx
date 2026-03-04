@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { extractRetryAfterMs, formatRetryMessage, isRateLimitError } from "@/lib/authRateLimit";
+
+const RESET_COOLDOWN_KEY = "auth_reset_cooldown_until";
 
 const ForgotPasswordPage = () => {
   const [email, setEmail] = useState("");
@@ -10,13 +13,28 @@ const ForgotPasswordPage = () => {
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const cooldownUntil = Number(localStorage.getItem(RESET_COOLDOWN_KEY) ?? "0");
+    const cooldownRemainingMs = cooldownUntil - Date.now();
+    if (cooldownRemainingMs > 0) {
+      const seconds = Math.ceil(cooldownRemainingMs / 1000);
+      toast.error(`Please wait ${seconds}s before requesting another reset email.`);
+      return;
+    }
+
     setLoading(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      if (isRateLimitError(error)) {
+        const retryMs = extractRetryAfterMs(error);
+        localStorage.setItem(RESET_COOLDOWN_KEY, String(Date.now() + retryMs));
+        toast.error(formatRetryMessage("password reset"));
+      } else {
+        toast.error(error.message);
+      }
     } else {
       setSent(true);
       toast.success("Reset link sent! Check your email.");
@@ -33,7 +51,7 @@ const ForgotPasswordPage = () => {
           </Link>
         </div>
 
-        <div className="bg-card rounded-2xl shadow-card p-8">
+        <div className="bg-card rounded-2xl shadow-card p-6 sm:p-8">
           <h2 className="font-display text-2xl font-bold text-foreground text-center mb-2">Forgot Password</h2>
           <p className="text-muted-foreground text-sm text-center mb-8">
             {sent ? "Check your email for a reset link." : "Enter your email to receive a password reset link."}
