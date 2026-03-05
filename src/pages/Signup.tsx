@@ -32,7 +32,7 @@ const SignupPage = () => {
     }
 
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: normalizedEmail,
       password,
       options: {
@@ -47,13 +47,18 @@ const SignupPage = () => {
         localStorage.setItem(SIGNUP_COOLDOWN_KEY, String(Date.now() + retryMs));
         toast.error(formatRetryMessage("signup"));
       } else if (error.message.toLowerCase().includes("error sending confirmation email")) {
-        toast.error("Signup failed: email confirmation is enabled but email sending is not configured.");
+        toast.error("Signup failed: email confirmations are enabled in Supabase. Disable confirm email and try again.");
       } else {
         toast.error(error.message);
       }
     } else {
-      toast.success("Account created! Check your email to confirm.");
-      navigate("/login");
+      if (data.session) {
+        toast.success("Account created and signed in.");
+        navigate("/");
+      } else {
+        toast.success("Account created! You can sign in now.");
+        navigate("/login");
+      }
     }
   };
 

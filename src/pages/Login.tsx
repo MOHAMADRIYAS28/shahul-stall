@@ -26,8 +26,10 @@ const LoginPage = () => {
     if (error) {
       if (isRateLimitError(error)) {
         toast.error(formatRetryMessage("login"));
+      } else if (error.message.toLowerCase().includes("email not confirmed")) {
+        toast.error("Your account is not confirmed. Confirm it once in Supabase Users, or create a new account.");
       } else if (error.message.toLowerCase().includes("invalid login credentials")) {
-        toast.error("Invalid email/password, or your account is not confirmed yet.");
+        toast.error("Invalid email or password.");
       } else {
         toast.error(error.message);
       }
