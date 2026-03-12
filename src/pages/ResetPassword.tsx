@@ -85,7 +85,7 @@ const ResetPasswordPage = () => {
       <div className="absolute top-4 right-4">
         <LanguageToggle />
       </div>
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-md mt-24 sm:mt-0">
         <div className="text-center mb-8">
           <Link to="/" className="inline-block">
             <h1 className="font-display text-2xl font-bold text-primary">{t.common.shopName}</h1>

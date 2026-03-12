@@ -66,10 +66,10 @@ const Navbar = () => {
         scrolled ? "bg-background/95 backdrop-blur-md shadow-soft" : "bg-transparent"
       }`}
     >
-      <div className="container mx-auto flex items-center justify-between py-4 px-4">
+      <div className="container mx-auto flex flex-wrap items-center justify-between gap-3 py-4 px-4">
         <a
           href="#home"
-          className="flex items-center gap-2"
+          className="flex min-w-0 flex-shrink-0 items-center gap-2"
         >
           <img
             src={logoImg}
@@ -116,7 +116,7 @@ const Navbar = () => {
           </CallNowLink>
         </div>
 
-        <div className="md:hidden flex items-center gap-3">
+        <div className="md:hidden flex flex-shrink-0 items-center gap-3 ml-auto">
           <LanguageToggle />
           <CartSheet />
           {user && <UserProfileMenu />}
