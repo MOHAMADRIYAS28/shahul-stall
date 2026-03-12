@@ -5,16 +5,17 @@ import CallNowLink, {
   WHATSAPP_ORDER_E164,
 } from "@/components/CallNowLink";
 import WhatsAppLink from "@/components/WhatsAppLink";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const ContactSection = () => {
+  const { t } = useLanguage();
+
   return (
     <section id="contact" className="py-16 sm:py-24 bg-secondary">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12 sm:mb-16">
-          <span className="text-primary font-semibold text-sm tracking-widest uppercase">Contact Us</span>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mt-2">
-            Visit Us or Place Your Order
-          </h2>
+          <span className="text-primary font-semibold text-sm tracking-widest uppercase">{t.contact.sectionTitle}</span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mt-2">{t.contact.heading}</h2>
         </div>
 
         <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
@@ -22,7 +23,7 @@ const ContactSection = () => {
             <div className="flex items-start gap-4 p-6 rounded-2xl bg-background shadow-soft">
               <Phone className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
               <div>
-                <h3 className="font-display font-bold text-foreground mb-1">Phone</h3>
+                <h3 className="font-display font-bold text-foreground mb-1">{t.contact.phone}</h3>
                 <CallNowLink
                   phoneE164={SHOP_PHONE_PRIMARY_E164}
                   phoneDisplay={SHOP_PHONE_PRIMARY_DISPLAY}
@@ -36,12 +37,9 @@ const ContactSection = () => {
             <div className="flex items-start gap-4 p-6 rounded-2xl bg-background shadow-soft">
               <MessageCircle className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
               <div>
-                <h3 className="font-display font-bold text-foreground mb-1">WhatsApp</h3>
-                <WhatsAppLink
-                  phone={WHATSAPP_ORDER_E164}
-                  className="text-muted-foreground hover:text-primary transition-colors"
-                >
-                  Chat on WhatsApp: {SHOP_PHONE_PRIMARY_DISPLAY}
+                <h3 className="font-display font-bold text-foreground mb-1">{t.contact.whatsapp}</h3>
+                <WhatsAppLink phone={WHATSAPP_ORDER_E164} className="text-muted-foreground hover:text-primary transition-colors">
+                  {t.contact.chatOnWhatsApp}: {SHOP_PHONE_PRIMARY_DISPLAY}
                 </WhatsAppLink>
               </div>
             </div>
@@ -49,20 +47,22 @@ const ContactSection = () => {
             <div className="flex items-start gap-4 p-6 rounded-2xl bg-background shadow-soft">
               <Clock className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
               <div>
-                <h3 className="font-display font-bold text-foreground mb-1">Business Hours</h3>
-                <p className="text-muted-foreground text-sm">Monday – Saturday: 6:00 AM – 8:00 PM</p>
-                <p className="text-muted-foreground text-sm">Sunday: 6:00 AM – 1:00 PM</p>
+                <h3 className="font-display font-bold text-foreground mb-1">{t.contact.businessHours}</h3>
+                <p className="text-muted-foreground text-sm">{t.contact.monToSat}</p>
+                <p className="text-muted-foreground text-sm">{t.contact.sunday}</p>
               </div>
             </div>
 
             <div className="flex items-start gap-4 p-6 rounded-2xl bg-background shadow-soft">
               <MapPin className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
               <div>
-                <h3 className="font-display font-bold text-foreground mb-1">Address</h3>
+                <h3 className="font-display font-bold text-foreground mb-1">{t.contact.address}</h3>
                 <p className="text-muted-foreground text-sm">
-                  Sahul Hameed Mutton Stall,<br />
-                  Colachel Market, Colachel,<br />
-                  Kanyakumari District, Tamil Nadu, India
+                  {t.contact.addressLine1}
+                  <br />
+                  {t.contact.addressLine2}
+                  <br />
+                  {t.contact.addressLine3}
                 </p>
               </div>
             </div>
@@ -77,7 +77,7 @@ const ContactSection = () => {
               allowFullScreen
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              title="Sahul Hameed Mutton Stall location on Google Maps"
+              title={t.contact.mapTitle}
             />
           </div>
         </div>

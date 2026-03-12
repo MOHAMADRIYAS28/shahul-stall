@@ -3,70 +3,121 @@ import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
+import LanguageToggle from "@/components/LanguageToggle";
 
 const ResetPasswordPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
+  const [checkingLink, setCheckingLink] = useState(true);
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   useEffect(() => {
-    // Check for recovery event
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") {
+    let isMounted = true;
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY" && isMounted) {
         setReady(true);
+        setCheckingLink(false);
       }
     });
-    // Also check hash for type=recovery
-    if (window.location.hash.includes("type=recovery")) {
+
+    const exchangeRecoveryCode = async (code: string) => {
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) {
+        toast.error(error.message);
+        if (isMounted) {
+          setReady(false);
+          setCheckingLink(false);
+        }
+        return;
+      }
+      if (isMounted) {
+        setReady(true);
+        setCheckingLink(false);
+      }
+    };
+
+    const parseParams = (value: string) => {
+      const trimmed = value.startsWith("#") ? value.slice(1) : value;
+      return new URLSearchParams(trimmed);
+    };
+
+    const hashParams = parseParams(window.location.hash);
+    const searchParams = new URLSearchParams(window.location.search);
+    const typeParam = hashParams.get("type") ?? searchParams.get("type");
+    const codeParam = searchParams.get("code") ?? hashParams.get("code");
+
+    if (codeParam) {
+      exchangeRecoveryCode(codeParam);
+    } else if (typeParam === "recovery" || window.location.hash.includes("type=recovery")) {
       setReady(true);
+      setCheckingLink(false);
+    } else {
+      setCheckingLink(false);
     }
-    return () => subscription.unsubscribe();
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
-  const handleUpdate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleUpdate = async (event: React.FormEvent) => {
+    event.preventDefault();
     setLoading(true);
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (error) {
       toast.error(error.message);
     } else {
-      toast.success("Password updated successfully!");
+      toast.success(t.auth.toastPasswordUpdated);
       navigate("/login");
     }
   };
 
   return (
-    <div className="min-h-screen bg-secondary flex items-center justify-center px-4">
+    <div className="min-h-screen bg-secondary flex items-center justify-center px-4 relative">
+      <div className="absolute top-4 right-4">
+        <LanguageToggle />
+      </div>
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-block">
-            <h1 className="font-display text-2xl font-bold text-primary">Sahul Hameed</h1>
-            <p className="text-xs tracking-widest uppercase text-muted-foreground">Mutton Stall</p>
+            <h1 className="font-display text-2xl font-bold text-primary">{t.common.shopName}</h1>
+            {t.common.shopTagline ? (
+              <p className="text-xs tracking-widest uppercase text-muted-foreground">{t.common.shopTagline}</p>
+            ) : null}
           </Link>
         </div>
 
         <div className="bg-card rounded-2xl shadow-card p-6 sm:p-8">
-          <h2 className="font-display text-2xl font-bold text-foreground text-center mb-2">Reset Password</h2>
-          <p className="text-muted-foreground text-sm text-center mb-8">Enter your new password below.</p>
+          <h2 className="font-display text-2xl font-bold text-foreground text-center mb-2">{t.auth.resetTitle}</h2>
+          <p className="text-muted-foreground text-sm text-center mb-8">{t.auth.resetSubtitle}</p>
 
-          {!ready ? (
+          {checkingLink ? (
+            <p className="text-center text-muted-foreground text-sm">{t.auth.checkingResetLink}</p>
+          ) : !ready ? (
             <p className="text-center text-muted-foreground text-sm">
-              Invalid or expired reset link.{" "}
-              <Link to="/forgot-password" className="text-primary hover:underline">Request a new one</Link>
+              {t.auth.invalidResetLink}{" "}
+              <Link to="/forgot-password" className="text-primary hover:underline">
+                {t.auth.requestNew}
+              </Link>
             </p>
           ) : (
             <form onSubmit={handleUpdate} className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">New Password</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">{t.auth.newPassword}</label>
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
                     placeholder="Min. 6 characters"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(event) => setPassword(event.target.value)}
                     required
                     minLength={6}
                     className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors pr-12"
@@ -86,7 +137,7 @@ const ResetPasswordPage = () => {
                 disabled={loading}
                 className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-glow transition-colors disabled:opacity-50"
               >
-                {loading ? "Updating..." : "Update Password"}
+                {loading ? t.auth.updating : t.auth.updatePassword}
               </button>
             </form>
           )}

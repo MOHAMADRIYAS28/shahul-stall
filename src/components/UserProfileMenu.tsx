@@ -23,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type ProfileForm = {
   displayName: string;
@@ -55,6 +56,7 @@ const initialsFromName = (name: string) => {
 
 const UserProfileMenu = () => {
   const { user, signOut } = useAuth();
+  const { t } = useLanguage();
   const [openProfileDialog, setOpenProfileDialog] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [profileForm, setProfileForm] = useState<ProfileForm>(initialProfileForm);
@@ -76,7 +78,7 @@ const UserProfileMenu = () => {
       if (cancelled) return;
 
       if (error) {
-        toast.error("Unable to load profile details.");
+        toast.error(t.profile.loadError);
         return;
       }
 
@@ -93,7 +95,7 @@ const UserProfileMenu = () => {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, t.profile.loadError]);
 
   const displayName = useMemo(() => {
     return profileForm.displayName.trim() || getFallbackName(user?.email);
@@ -116,17 +118,17 @@ const UserProfileMenu = () => {
     setIsSaving(false);
 
     if (error) {
-      toast.error(error.message || "Unable to save profile.");
+      toast.error(error.message || t.profile.saveError);
       return;
     }
 
-    toast.success("Profile details saved.");
+    toast.success(t.profile.saveSuccess);
     setOpenProfileDialog(false);
   };
 
   const handleSignOut = async () => {
     await signOut();
-    toast.success("Signed out successfully.");
+    toast.success(t.profile.signOutSuccess);
   };
 
   if (!user) return null;
@@ -138,7 +140,7 @@ const UserProfileMenu = () => {
           <button
             type="button"
             className="inline-flex items-center justify-center rounded-full border border-foreground/30 p-1 transition-colors hover:bg-foreground/10"
-            aria-label="Open profile menu"
+            aria-label={t.profile.menuOpen}
           >
             <Avatar className="h-8 w-8">
               <AvatarImage src={profileForm.avatarUrl || undefined} alt={displayName} />
@@ -158,10 +160,10 @@ const UserProfileMenu = () => {
               setOpenProfileDialog(true);
             }}
           >
-            <UserCircle2 className="h-4 w-4 mr-2" /> My Profile
+            <UserCircle2 className="h-4 w-4 mr-2" /> {t.profile.myProfile}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={handleSignOut}>
-            <LogOut className="h-4 w-4 mr-2" /> Sign Out
+            <LogOut className="h-4 w-4 mr-2" /> {t.profile.signOut}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -169,13 +171,13 @@ const UserProfileMenu = () => {
       <Dialog open={openProfileDialog} onOpenChange={setOpenProfileDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>My Profile</DialogTitle>
-            <DialogDescription>Update your profile details. These are saved to your account.</DialogDescription>
+            <DialogTitle>{t.profile.profileTitle}</DialogTitle>
+            <DialogDescription>{t.profile.profileDescription}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="profile-display-name">Full Name</Label>
+              <Label htmlFor="profile-display-name">{t.profile.fullName}</Label>
               <Input
                 id="profile-display-name"
                 value={profileForm.displayName}
@@ -185,12 +187,12 @@ const UserProfileMenu = () => {
                     displayName: event.target.value,
                   }))
                 }
-                placeholder="Enter your name"
+                placeholder={t.profile.enterName}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="profile-phone">Phone Number</Label>
+              <Label htmlFor="profile-phone">{t.profile.phoneNumber}</Label>
               <Input
                 id="profile-phone"
                 value={profileForm.phone}
@@ -200,12 +202,12 @@ const UserProfileMenu = () => {
                     phone: event.target.value,
                   }))
                 }
-                placeholder="Enter phone number"
+                placeholder={t.profile.enterPhone}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="profile-city">City</Label>
+              <Label htmlFor="profile-city">{t.profile.city}</Label>
               <Input
                 id="profile-city"
                 value={profileForm.city}
@@ -215,17 +217,17 @@ const UserProfileMenu = () => {
                     city: event.target.value,
                   }))
                 }
-                placeholder="Enter city"
+                placeholder={t.profile.enterCity}
               />
             </div>
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpenProfileDialog(false)} disabled={isSaving}>
-              Cancel
+              {t.common.cancel}
             </Button>
             <Button type="button" onClick={handleSaveProfile} disabled={isSaving}>
-              {isSaving ? "Saving..." : "Save Details"}
+              {isSaving ? t.profile.saving : t.profile.saveDetails}
             </Button>
           </DialogFooter>
         </DialogContent>

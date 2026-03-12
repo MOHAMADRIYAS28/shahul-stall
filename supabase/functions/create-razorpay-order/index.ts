@@ -4,21 +4,80 @@ import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 
 type CreateOrderBody = {
   productId?: string;
+  variantId?: string;
   kilograms?: number;
 };
 
-type CatalogItem = {
+type CatalogVariant = {
   name: string;
   unitPrice: number;
 };
 
+type CatalogItem = {
+  name: string;
+  unitPrice?: number;
+  variants?: Record<string, CatalogVariant>;
+};
+
+type ResolvedCatalogItem = {
+  name: string;
+  unitPrice: number;
+  variantName?: string;
+};
+
 const PRODUCT_CATALOG: Record<string, CatalogItem> = {
   "goat-meat": { name: "Premium Goat Meat (Mutton)", unitPrice: 800 },
-  "beef": { name: "Fresh Beef", unitPrice: 450 },
+  beef: { name: "Fresh Beef", unitPrice: 450 },
   "farm-milk": { name: "Farm Fresh Cow Milk", unitPrice: 70 },
+  ghee: { name: "Pure Cow Ghee", unitPrice: 1600 },
+  pickles: {
+    name: "Homemade Pickles",
+    variants: {
+      mutton: { name: "Mutton", unitPrice: 480 },
+      chicken: { name: "Chicken", unitPrice: 360 },
+      beef: { name: "Beef", unitPrice: 340 },
+      mango: { name: "Mango", unitPrice: 220 },
+      gooseberry: { name: "Gooseberry", unitPrice: 240 },
+      lemon: { name: "Lemon", unitPrice: 200 },
+      citron: { name: "Citron", unitPrice: 230 },
+      garlic: { name: "Garlic", unitPrice: 260 },
+    },
+  },
+  powders: {
+    name: "Homemade Powders",
+    variants: {
+      "sambar-powder": { name: "Sambar Powder", unitPrice: 180 },
+      "idly-powder": { name: "Idly Powder", unitPrice: 210 },
+      "rasam-powder": { name: "Rasam Powder", unitPrice: 170 },
+    },
+  },
 };
 
 const roundTwo = (value: number) => Math.round(value * 100) / 100;
+
+const resolveCatalogItem = (productId: string, variantId?: string): ResolvedCatalogItem | null => {
+  const product = PRODUCT_CATALOG[productId];
+  if (!product) return null;
+
+  if (product.variants) {
+    if (!variantId) return null;
+    const variant = product.variants[variantId];
+    if (!variant) return null;
+
+    return {
+      name: `${product.name} - ${variant.name}`,
+      unitPrice: variant.unitPrice,
+      variantName: variant.name,
+    };
+  }
+
+  if (typeof product.unitPrice !== "number") return null;
+
+  return {
+    name: product.name,
+    unitPrice: product.unitPrice,
+  };
+};
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -52,9 +111,12 @@ serve(async (req) => {
   }
 
   const productId = body.productId?.trim();
+  const variantId = body.variantId?.trim();
   const kilograms = Number(body.kilograms);
 
-  if (!productId || !PRODUCT_CATALOG[productId]) {
+  const product = productId ? resolveCatalogItem(productId, variantId) : null;
+
+  if (!productId || !product) {
     return jsonResponse({ error: "Invalid product." }, 400);
   }
 
@@ -76,7 +138,6 @@ serve(async (req) => {
   }
 
   const userId = userData.user.id;
-  const product = PRODUCT_CATALOG[productId];
   const totalAmount = roundTwo(product.unitPrice * kilograms);
   const amountInPaise = Math.round(totalAmount * 100);
 
@@ -97,6 +158,7 @@ serve(async (req) => {
       notes: {
         user_id: userId,
         product_id: productId,
+        variant_id: variantId ?? "",
         quantity_kg: String(kilograms),
       },
     }),
@@ -127,7 +189,7 @@ serve(async (req) => {
       payment_status: "unpaid",
       payment_provider: "razorpay",
       payment_order_id: razorpayOrderId,
-      notes: `product=${product.name};kg=${kilograms}`,
+      notes: `product=${product.name};kg=${kilograms}${product.variantName ? `;variant=${product.variantName}` : ""}`,
     })
     .select("id")
     .single();
